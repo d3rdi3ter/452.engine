@@ -8,5 +8,14 @@ dist/
 build/
 .env
 
+# Rust / Tauri
+target/
+src-tauri/target/
+frontend/src/wasm-engine/
+
 # General
 .DS_Store
+
+# VDV spec text extracts (generated, not source)
+452_sds.txt
+452_ses.txt
