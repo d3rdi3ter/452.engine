@@ -1,6 +1,9 @@
 // build.rs – Required by tauri-build for native builds only
 fn main() {
-    // Only run tauri-build for native targets (not WASM)
-    #[cfg(not(target_arch = "wasm32"))]
-    tauri_build::build()
+    let target = std::env::var("TARGET").unwrap_or_default();
+    if target.contains("wasm32") {
+        return;
+    }
+    tauri_build::build();
 }
+

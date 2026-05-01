@@ -42,10 +42,10 @@ export async function invoke<T>(command: string, args?: InvokeArgs): Promise<T> 
   }
 
   const bridge = window.__wasmBridge!;
-  if (typeof (bridge as Record<string, unknown>)[command] !== "function") {
+  if (typeof (bridge as unknown as Record<string, unknown>)[command] !== "function") {
     throw new Error(`WASM bridge: unknown command "${command}"`);
   }
-  return (bridge as Record<string, (...a: unknown[]) => Promise<T>>)[command](
+  return (bridge as unknown as Record<string, (...a: unknown[]) => Promise<T>>)[command](
     ...(args ? [args] : [])
   );
 }

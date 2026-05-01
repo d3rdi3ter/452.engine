@@ -127,3 +127,18 @@ pub fn detect_language(table_names: &[&str]) -> DatasetLanguage {
         _ => DatasetLanguage::Unknown,
     }
 }
+
+/// Helper: Get English name from German name
+pub fn to_english(german: &str) -> Option<String> {
+    table_registry().into_iter()
+        .find(|e| e.german == german)
+        .map(|e| e.english.to_string())
+}
+
+/// Helper: Get German name from English name
+pub fn to_german(english: &str) -> Option<String> {
+    table_registry().into_iter()
+        .find(|e| e.english == english)
+        .map(|e| e.german.to_string())
+}
+

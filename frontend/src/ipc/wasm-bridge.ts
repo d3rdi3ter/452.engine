@@ -10,36 +10,34 @@
  */
 
 export interface WasmBridge {
-  /** Parses a raw VDV452 dataset. Returns a JSON-encoded result. */
-  parse_vdv_dataset: (args: { data: string; language: "de" | "en" }) => Promise<string>;
-
-  /** Validates an already-parsed dataset against the VDV452 spec. */
-  validate_vdv_dataset: (args: { json: string }) => Promise<string>;
-
-  /** Returns the engine version string. */
   get_version: () => Promise<string>;
+  parse_vdv_files: (args: { contents: string[] }) => Promise<string>;
+  validate_current_dataset: () => Promise<string>;
+  export_current_dataset: (args: { naming: string }) => Promise<string>;
 }
 
 /** Lazily initialises and returns the WASM module */
 export async function initWasmBridge(): Promise<WasmBridge> {
   try {
-    // Dynamic import: will be resolved once wasm-pack has generated the package
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-    // @ts-ignore – module does not exist yet; will be created in later phases
-    const wasm = await import("../wasm-engine/engine");
+    // @ts-ignore
+    const wasm = await import("./wasm/engine-core");
     await wasm.default(); // init the WASM runtime
-    return wasm as WasmBridge;
-  } catch {
-    console.warn(
-      "[452.engine] WASM module not yet built. Using stub bridge. Run `wasm-pack build` in /src-tauri to generate it."
-    );
-    // Stub bridge for development before the WASM build exists
+    
+    // Wrap synchronous wasm functions in promises to match invoke() signature
     return {
-      parse_vdv_dataset: async () =>
-        JSON.stringify({ error: "WASM module not built yet." }),
-      validate_vdv_dataset: async () =>
-        JSON.stringify({ error: "WASM module not built yet." }),
+      get_version: async () => wasm.get_version(),
+      parse_vdv_files: async (args) => wasm.parse_vdv_files(args.contents),
+      validate_current_dataset: async () => wasm.validate_current_dataset(),
+      export_current_dataset: async (args) => wasm.export_current_dataset(args.naming),
+    };
+  } catch (e) {
+    console.warn("[452.engine] WASM init failed:", e);
+    return {
       get_version: async () => "0.0.0-stub",
+      parse_vdv_files: async () => JSON.stringify({ success: false, error: "WASM init failed" }),
+      validate_current_dataset: async () => JSON.stringify({ success: false, error: "WASM init failed" }),
+      export_current_dataset: async () => JSON.stringify({ success: false, error: "WASM init failed" }),
     };
   }
 }
