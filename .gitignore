@@ -1,0 +1,12 @@
+# Graphify
+graphify-out/
+.graphifyignore
+
+# Node
+node_modules/
+dist/
+build/
+.env
+
+# General
+.DS_Store
